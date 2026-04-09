@@ -1,254 +1,124 @@
-# 🌍 Plateforme Touristique Intelligente
+# VogueVue — Plateforme touristique & hôtelière
 
-## 📋 Description
+Application web **Django** pour la découverte d’hôtels, la gestion des réservations et l’**analyse de réputation** à partir des avis (machine learning + mode démo). Le tableau de bord d’administration **Volt** est disponible sous `/volt/`.
 
-Application web intelligente combinant gestion événementielle/touristique et intelligence artificielle. Développée dans le cadre du projet académique 2025-2026, cette plateforme offre une expérience utilisateur enrichie par 6 modules IA distincts.
-
----
-
-## 👥 Équipe de Développement
-
-| Membre | Module Principal |
-|--------|------------------|
-| **Rima Dhrai** | Hôtels + Analyse de Réputation |
-| **Rawen Labaoui** | Activités + Recommandation |
-| **Balsam Romdhane** | Utilisateurs + Chatbot BiLSTM |
-| **Karima Louhibi** | Contenu + Classification Images |
-| **Amira Laffet** | Destinations + Recommandation RF |
-| **Fadi Kaabi** | Événements + Génération IA |
+Projet académique (année 2025–2026).
 
 ---
 
-## 🚀 Fonctionnalités Principales
+## Contenu du projet
 
-### 🏨 Module Hôtels
-- CRUD complet des hôtels, chambres et réservations
-- **IA** : Analyse de réputation (LogisticRegression - 95.7% accuracy)
-- Génération automatique de descriptions via API SerpAI
-- Recherche avancée multi-critères
+### Site public (`voguevue`)
 
-### 🎯 Module Activités
-- Gestion des activités touristiques
-- **IA** : Recommandation contextuelle (LightGBM + météo en temps réel)
-- Intégration API OpenWeather
-- Génération d'itinéraires personnalisés via API Groq
+- **Pages** : accueil, à propos, voyages / services, blog, contact (enregistrement des messages en base).
+- **Comptes** : inscription, connexion, déconnexion, profil (utilisateur Django + numéro de contact étendu).
+- **Hôtels** : liste avec filtres ville / budget, détail, création / édition / suppression.
+- **Chambres & réservations** : gestion des chambres, réservations, option « réserver la chambre la moins chère » pour un hôtel.
+- **Avis** : création d’avis par hôtel, liste des avis, analyse de sentiment sur le texte (modèle **scikit-learn** chargé depuis un fichier `.pkl` si présent, sinon règles de secours).
+- **Réputation** : agrégation des avis avec un prédicteur **TF-IDF + régression logistique** (`hotel_review_tfidf_logreg.pkl` à la racine du projet ou chemins prévus dans `voguevue/views.py`). Si aucun fichier modèle n’est trouvé, un **mode démo** (mots-clés / heuristiques) prend le relais. Page dédiée « reputation analysis » et **API JSON** (`predict-reputation`).
+- **Chatbot** (interface sur la page d’accueil) : le front appelle l’API **OpenAI** (`chatbot.js`) — il faut renseigner une clé API côté client pour l’activer.
 
-### 👤 Module Utilisateurs
-- Authentification sécurisée
-- **IA** : Chatbot voyageur (BiLSTM - 94% accuracy)
-- **IA** : Reconnaissance faciale (DeepFace/ArcFace - 97% taux de reconnaissance)
-- Classification d'intentions multi-domaines
+### Tableau de bord admin Volt (`/volt/`)
 
-### 🖼️ Module Contenu et Multimédia
-- Gestion centralisée du contenu
-- **IA** : Classification multi-labels d'images (CNN - 89% accuracy)
-- Intégration API Clarifai pour reconnaissance avancée
-- Support de 6 catégories de paysages
+Thème **admin_volt** : dashboard, transactions, paramètres, **CRUD hôtels** côté back-office, pages de démonstration (tables, composants UI), authentification et réinitialisation de mot de passe.
 
-### 🗺️ Module Destinations
-- CRUD des destinations touristiques
-- **IA** : Recommandation intelligente (Random Forest - 82.86% accuracy)
-- Enrichissement automatique via API Unsplash + Hugging Face
-- Vectorisation TF-IDF (805 features)
+### Données
 
-### 🎭 Module Événements
-- Gestion des événements culturels
-- **IA** : Génération d'images (Qwen-Image via Hugging Face)
-- **IA** : Prédiction de popularité (Random Forest - R²=0.748)
-- Système de badges de tendance
+- Fichier d’exemple : `data/tripadvisor_hotel_reviews.csv` (jeu d’avis type TripAdvisor, utile pour entraînement / tests hors ligne).
+
+### DevOps & script IA
+
+- **Jenkins** (`Jenkinsfile`) : checkout, environnement virtuel Windows, installation des dépendances, analyse **SonarQube**, exécution de `scrape_console.py`.
+- **`scrape_console.py`** : récupération du log de build Jenkins, détection de lignes d’erreur, envoi du résumé à **Google Gemini** pour une analyse textuelle. **À configurer avec une clé API via variable d’environnement** (ne pas commiter de secrets).
 
 ---
 
-## 🛠️ Stack Technique
+## Stack technique
 
-### Backend & Base de Données
-- **Framework** : Django 4.x
-- **Base de données** : MySQL
-- **Langage** : Python 3.8+
-
-### Intelligence Artificielle
-- **Deep Learning** : TensorFlow, Keras
-- **ML Classique** : Scikit-learn, LightGBM
-- **NLP** : Sentence Transformers, TF-IDF
-- **Computer Vision** : OpenCV, DeepFace
-- **APIs IA** : Hugging Face, Clarifai, Groq, SerpAI
-
-### DevOps & Tests
-- **CI/CD** : Jenkins
-- **Tests** : Selenium
-- **Qualité** : SonarQube
-- **Versioning** : Git
-- **Entraînement** : Google Colab
+| Domaine | Choix |
+|--------|--------|
+| Framework | Django **3.2** (`requirements.txt`) |
+| Base de données | **SQLite** par défaut (`db.sqlite3`) ; **MySQL** optionnel (`USE_MYSQL=1` + variables `MYSQL_*` dans `hackathon/settings.py`) |
+| ML / données | **scikit-learn**, **pandas**, **NumPy** ; fichiers **pickle / joblib** pour réputation et sentiment |
+| Autres deps déclarées | **TensorFlow**, **google-generativeai** (ex. script Gemini ; TensorFlow peut servir à des notebooks ou extensions non présentes dans les vues principales) |
+| Front | Templates Django, CSS/JS statiques |
 
 ---
 
-## 📦 Installation
+## Installation locale
 
 ### Prérequis
-```bash
-Python 3.8+
-MySQL 8.0+
-pip
-virtualenv (recommandé)
-```
 
-### Étapes d'Installation
+- Python **3.8+**
+- `pip` (virtualenv recommandé)
+- MySQL uniquement si vous activez `USE_MYSQL=1`
 
-#### 1. Cloner le repository
-```bash
-git clone https://github.com/votre-repo/plateforme-touristique.git
-cd plateforme-touristique
-```
+### Étapes
 
-#### 2. Créer un environnement virtuel
 ```bash
+cd ProjetIA-main   # ou le nom de votre clone
 python -m venv venv
-source venv/bin/activate  # Linux/Mac
-venv\Scripts\activate     # Windows
-```
+source venv/bin/activate   # Linux / macOS
+# ou : venv\Scripts\activate   sous Windows
 
-#### 3. Installer les dépendances
-```bash
 pip install -r requirements.txt
-```
-
-#### 4. Configurer la base de données
-```bash
-# Créer la base MySQL
-mysql -u root -p
-CREATE DATABASE plateforme_touristique CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
-EXIT;
-
-# Appliquer les migrations
-python manage.py makemigrations
 python manage.py migrate
-```
-
-#### 5. Configurer les variables d'environnement
-```bash
-cp .env.example .env
-# Éditer .env avec vos clés API
-```
-
-#### 6. Charger les modèles IA
-```bash
-# Placer les modèles dans le dossier models/
-# - sentiment_model.pkl (Analyse réputation)
-# - lightgbm_model.pkl (Recommandation activités)
-# - bilstm_chatbot.h5 (Chatbot)
-# - cnn_classifier.h5 (Classification images)
-# - rf_destinations.pkl (Recommandation destinations)
-# - rf_events.pkl (Prédiction événements)
-```
-
-#### 7. Lancer le serveur
-```bash
+python manage.py createsuperuser   # optionnel (admin Django + /volt/)
 python manage.py runserver
-# Accéder à : http://localhost:8000
 ```
+
+- Application : **http://127.0.0.1:8000/**
+- Admin Django : **http://127.0.0.1:8000/admin/**
+- Volt : **http://127.0.0.1:8000/volt/**
+
+### MySQL (optionnel)
+
+Définir par exemple :
+
+```bash
+export USE_MYSQL=1
+export MYSQL_DATABASE=voguevue_db
+export MYSQL_USER=votre_user
+export MYSQL_PASSWORD=votre_mot_de_passe
+export MYSQL_HOST=127.0.0.1
+export MYSQL_PORT=3306
+```
+
+Puis créer la base et lancer `migrate`.
+
+### Modèle de réputation (optionnel)
+
+Pour utiliser le modèle entraîné plutôt que le mode démo, placer **`hotel_review_tfidf_logreg.pkl`** à la racine du projet (à côté de `manage.py`) ou aux emplacements testés dans `voguevue/views.py` (voir classe `HotelReputationPredictor`).
 
 ---
 
-## 🔑 Configuration des APIs
+## Tests
 
-Créer un fichier `.env` avec les clés suivantes :
-```env
-# Base de données
-DB_NAME=plateforme_touristique
-DB_USER=votre_user
-DB_PASSWORD=votre_password
-DB_HOST=localhost
-DB_PORT=3306
-
-# APIs IA
-HUGGINGFACE_API_KEY=your_hf_key
-CLARIFAI_API_KEY=your_clarifai_key
-GROQ_API_KEY=your_groq_key
-SERPAI_API_KEY=your_serpai_key
-OPENWEATHER_API_KEY=your_weather_key
-
-# Django
-SECRET_KEY=your_secret_key
-DEBUG=True
-```
-
----
-
-## 📊 Performances des Modèles IA
-
-| Module | Modèle | Métrique | Score |
-|--------|--------|----------|-------|
-| Réputation Hôtels | LogisticRegression | Accuracy | 95.7% |
-| Chatbot | BiLSTM | Accuracy | 94.0% |
-| Reconnaissance Faciale | DeepFace/ArcFace | Taux reconnaissance | 97.0% |
-| Classification Images | CNN | Accuracy | 89.0% |
-| Recommandation Activités | LightGBM | Contextuel | - |
-| Recommandation Destinations | Random Forest | Accuracy | 82.86% |
-| Prédiction Événements | Random Forest | R² | 0.748 |
-
----
-
-## 📁 Structure du Projet
-```
-plateforme-touristique/
-├── apps/
-│   ├── hotels/              # Module Hôtels
-│   ├── activities/          # Module Activités
-│   ├── users/               # Module Utilisateurs
-│   ├── content/             # Module Contenu
-│   ├── destinations/        # Module Destinations
-│   └── events/              # Module Événements
-├── models/                  # Modèles IA entraînés (.pkl, .h5)
-├── static/                  # Fichiers statiques (CSS, JS, images)
-├── templates/               # Templates Django
-├── media/                   # Uploads utilisateurs
-├── config/                  # Configuration Django
-├── requirements.txt         # Dépendances Python
-├── manage.py               # Script Django
-└── README.md               # Ce fichier
-```
-
----
-
-## 🧪 Tests
-
-### Lancer les tests unitaires
 ```bash
 python manage.py test
 ```
 
-### Tests Selenium (E2E)
-```bash
-python manage.py test tests.selenium_tests
+---
+
+## Structure du dépôt (aperçu)
+
+```
+ProjetIA-main/
+├── hackathon/           # Projet Django (settings, urls)
+├── voguevue/            # App principale (modèles, vues, URLs, prédicteur réputation)
+├── admin-dashboard/     # Thème Volt (admin_volt)
+├── templates/
+├── static/
+├── data/                # CSV exemple
+├── manage.py
+├── requirements.txt
+├── Jenkinsfile
+├── scrape_console.py
+└── README.md
 ```
 
-### Analyse de qualité (SonarQube)
-```bash
-sonar-scanner
-```
-
 ---
 
-## 📖 Documentation
+## Licence / usage
 
-- **Rapport technique complet** : `docs/rapport_technique.pdf`
-- **Documentation API** : `docs/api_documentation.md`
-- **Guide utilisateur** : `docs/guide_utilisateur.pdf`
-
----
-
-## 🤝 Contribution
-
-Ce projet est académique. Pour toute suggestion :
-
-1. Fork le projet
-2. Créer une branche (`git checkout -b feature/amelioration`)
-3. Commit (`git commit -m 'Ajout fonctionnalité'`)
-4. Push (`git push origin feature/amelioration`)
-5. Ouvrir une Pull Request
-
----
-
-## 📄 License
-
-Projet académique - ESPRIT 2025-2026
+Projet académique — usage pédagogique. Vérifier les conditions de votre établissement avant toute réutilition commerciale.
